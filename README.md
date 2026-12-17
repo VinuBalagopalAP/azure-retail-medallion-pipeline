@@ -11,16 +11,16 @@ Build a pipeline for a retail client with data from several sources, landed in a
 
 ## Resources
 
-To be filled in as each one is created. Resources are deployed to Central India.
+To be filled in as each one is created. The target region is Central India. The storage account is in India South Central (see the region column and [Step 1](01_azure-resources/README.md#5-resource-group-check)).
 
 | Resource | Name | Region |
 |---|---|---|
 | Resource group | `rg-retail-vinu` | India South Central (metadata only) |
 | Azure SQL server | `sql-retail-vinu` (`sql-retail-vinu.database.windows.net`) | Central India |
 | Azure SQL Database | `retaildb-vinu` on `sql-retail-vinu` | Central India |
-| Storage account (ADLS Gen2) | | Central India |
+| Storage account (ADLS Gen2) | `storageretailvinu`, container `retail` (`bronze`, `silver`, `gold`) | India South Central |
 | Container | `retail` with `bronze/`, `silver/`, `gold/` | |
-| Data Factory | | Central India |
+| Data Factory | `adf-retail-vinu` | Central India |
 | Databricks workspace | | Central India |
 | Key Vault and secret scope | `retail-scope` | |
 | ADF pipelines | `pl_bronze_ingestion`, master pipeline | |
@@ -104,7 +104,7 @@ flowchart LR
 - [ ] Silver table built and validated
 - [ ] Gold tables built and validated
 - [ ] ADF master pipeline and trigger run end to end
-- [ ] Power BI report built and published
+- [ ] Power BI report built in the web service
 
 **Notes:**
 - The customers JSON schema is unverified; run `printSchema()` before trusting the Silver column names.

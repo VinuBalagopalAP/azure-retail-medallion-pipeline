@@ -2,7 +2,7 @@
 
 Create everything inside one resource group and deploy resources to one region, **Central India**. The subscription is shared, so every name carries a `-vinu` suffix to avoid clashing with other people's resources.
 
-**Status:** in progress (resource group and Azure SQL Database created, 17 December 2026)
+**Status:** in progress (resource group, Azure SQL, storage account and Data Factory created; Databricks workspace still to do, 18 December 2026)
 
 ## Steps
 
@@ -10,10 +10,10 @@ Create everything inside one resource group and deploy resources to one region, 
 - [x] Azure SQL logical server `sql-retail-vinu`, Central India (created in the same wizard as the database)
 - [x] Azure SQL Database `retaildb-vinu` on that server
 - [x] SQL server network access: public access on for selected networks, *Allow Azure services* on, client IP allowed (done in [Step 2](../02_sql-source/README.md#connecting-to-the-database))
-- [ ] ADLS Gen2 storage account (hierarchical namespace on), container `retail` with `bronze/`, `silver/`, `gold/`
-- [ ] Azure Data Factory instance
+- [x] ADLS Gen2 storage account `storageretailvinu` (hierarchical namespace on), container `retail` with `bronze/`, `silver/`, `gold/`
+- [x] Azure Data Factory `adf-retail-vinu`, Central India (first created in East US by mistake, deleted and recreated)
 - [ ] Azure Databricks workspace and a small single-node cluster
-- [ ] Power BI Desktop (Windows only)
+- [ ] Power BI in the browser, opened from the Fabric portal (https://app.fabric.microsoft.com/home?experience=power-bi) and signed in with a workspace to use. No Power BI Desktop is needed.
 
 ## 1. Resource group
 
@@ -66,6 +66,82 @@ The server and the database are created from one wizard, in one deployment (`new
 | Deploying | Deployed | Database overview |
 |---|---|---|
 | ![Deployment in progress](screenshots/13-sql-deployment-in-progress.png) | ![Deployment complete](screenshots/14-sql-deployment-complete.png) | ![Database overview](screenshots/15-sql-database-overview.png) |
+
+## 3. ADLS Gen2 storage account
+
+A storage account with the hierarchical namespace turned on is what makes it Data Lake Storage Gen2. Steps in order:
+
+**a. Start from the Marketplace.** Search "storage account", open the Microsoft *Storage account* tile and press Create.
+
+| Marketplace search | Storage account listing |
+|---|---|
+| ![Marketplace search](screenshots/16-storage-marketplace-search.png) | ![Storage account listing](screenshots/17-storage-listing.png) |
+
+**b. Basics.** Resource group `rg-retail-vinu`, name `storageretailvinu`, region **India South Central**, primary service *Azure Blob Storage or Azure Data Lake Storage*, performance *Standard*, redundancy *Locally redundant storage (LRS)*, the cheapest option.
+
+![Storage basics](screenshots/18-storage-basics.png)
+
+**c. Advanced: enable the hierarchical namespace.** This checkbox is the important one, and it can only be set at creation. NFS v3 and SFTP stay off and the access tier stays Hot.
+
+![Advanced, hierarchical namespace](screenshots/19-storage-advanced-hierarchical-namespace.png)
+
+**d. Review + create.** Networking, Data protection, Security, Encryption and Tags were left on defaults. The review shows hierarchical namespace Enabled, public network access enabled from all networks, and blob and container soft delete on for 7 days.
+
+![Storage review](screenshots/20-storage-review-and-create.png)
+
+**e. Deploy.** The deployment started at 11:02 PM and finished in under a minute.
+
+| Deploying | Deployed |
+|---|---|
+| ![Storage deploying](screenshots/21-storage-deployment-in-progress.png) | ![Storage deployed](screenshots/22-storage-deployment-complete.png) |
+
+**f. Check the account.** On the overview, *Hierarchical namespace* reads **Enabled** under Data Lake Storage, the account kind is StorageV2, replication LRS and the provisioning state Succeeded.
+
+![Storage overview](screenshots/23-storage-overview.png)
+
+**g. Create the container and the layer folders.** Under Data storage → Containers (only the system `$logs` container exists at first), *Add container* named `retail` with access level Private. Inside `retail`, *Add Directory* three times: `bronze`, `silver` and `gold`.
+
+| New container | Bronze, silver and gold |
+|---|---|
+| ![New container retail](screenshots/24-storage-new-container-retail.png) | ![Layer folders](screenshots/25-storage-bronze-silver-gold-folders.png) |
+
+## 4. Azure Data Factory
+
+**a. Start from the resource group.** In `rg-retail-vinu` choose Create, search the Marketplace for "Azure Data Factory", open the Microsoft *Data Factory* tile and press Create.
+
+| Marketplace search | Data Factory listing |
+|---|---|
+| ![ADF marketplace search](screenshots/26-adf-marketplace-search.png) | ![ADF listing](screenshots/27-adf-listing.png) |
+
+**b. Basics.** Resource group `rg-retail-vinu`, name `adf-retail-vinu`, version V2, region **Central India**. The region field defaults to East US, so it has to be changed by hand. The page also recommends Fabric Data Factory instead, which is not used here.
+
+The first attempt was left on East US. That put the data factory in a different region from the SQL server and the lake, so it was deleted (the resource group briefly showed only three resources) and created again with the same name in Central India. The screenshots below are from the second, correct attempt.
+
+![ADF basics, Central India](screenshots/28-adf-basics.png)
+
+**c. Review + create.** Git configuration, Networking, Advanced and Tags were left on defaults, so ADF connects over a public endpoint and has no Git repository linked. The review shows Region **Central India**.
+
+![ADF review](screenshots/29-adf-review-and-create.png)
+
+**d. Deploy.** The deployment started at 12:01 AM on 18 December and finished within about a minute ("Your deployment is complete").
+
+![ADF deployment complete](screenshots/30-adf-deployment.png)
+
+## 5. Resource group check
+
+The resource group now holds four resources: the data factory, the SQL database, the SQL server and the storage account. Azure Databricks does not exist yet (it is needed in Step 4).
+
+![All resources](screenshots/31-resource-group-all-resources.png)
+
+Regions:
+
+| Resource | Region |
+|---|---|
+| SQL server and database | Central India |
+| Data factory | Central India |
+| Storage account | India South Central |
+
+The storage account is the one remaining difference. India South Central is also the resource group's own location (metadata only), so it is fine to leave: ADF in Central India reaches the lake over the public endpoint either way. If everything must be in Central India, the storage account would also have to be recreated, because a hierarchical namespace cannot be changed after creation and an account cannot be moved between regions.
 
 Open items:
 - Network access is a **server** setting, not a database one. The server was created with public access off and *Allow Azure services* set to No, so the Query editor could not connect. This was fixed on 17 December 2026 and is documented with screenshots in [Step 2](../02_sql-source/README.md#connecting-to-the-database).
