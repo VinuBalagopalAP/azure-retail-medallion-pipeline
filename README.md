@@ -21,7 +21,7 @@ To be filled in as each one is created. The target region is Central India. The 
 | Storage account (ADLS Gen2) | `storageretailvinu`, container `retail` (`bronze`, `silver`, `gold`) | India South Central |
 | Container | `retail` with `bronze/`, `silver/`, `gold/` | |
 | Data Factory | `adf-retail-vinu` | Central India |
-| Databricks workspace | | Central India |
+| Databricks workspace | `dbw-retail-vinu` (Hybrid, Premium; managed group `databricks-rg-dbw-retail-vinu`) | Central India |
 | Key Vault and secret scope | `retail-scope` | |
 | ADF pipelines | `pl_bronze_ingestion`, master pipeline | |
 | Databricks notebooks | `00_config`, `01_bronze_to_silver`, `02_silver_to_gold` | |
@@ -97,7 +97,7 @@ flowchart LR
 
 ## Status and open items
 
-- [ ] Azure resources created
+- [x] Azure resources created
 - [x] SQL source tables loaded and counted
 - [ ] Bronze ingestion pipeline run (4 files landed)
 - [ ] Databricks connected to ADLS

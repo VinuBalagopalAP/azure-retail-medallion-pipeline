@@ -2,7 +2,7 @@
 
 Create everything inside one resource group and deploy resources to one region, **Central India**. The subscription is shared, so every name carries a `-vinu` suffix to avoid clashing with other people's resources.
 
-**Status:** in progress (resource group, Azure SQL, storage account and Data Factory created; Databricks workspace still to do, 18 December 2026)
+**Status:** done except the cluster, which is created in Step 4 (all five resources created, 18 December 2026)
 
 ## Steps
 
@@ -12,7 +12,8 @@ Create everything inside one resource group and deploy resources to one region, 
 - [x] SQL server network access: public access on for selected networks, *Allow Azure services* on, client IP allowed (done in [Step 2](../02_sql-source/README.md#connecting-to-the-database))
 - [x] ADLS Gen2 storage account `storageretailvinu` (hierarchical namespace on), container `retail` with `bronze/`, `silver/`, `gold/`
 - [x] Azure Data Factory `adf-retail-vinu`, Central India (first created in East US by mistake, deleted and recreated)
-- [ ] Azure Databricks workspace and a small single-node cluster
+- [x] Azure Databricks workspace `dbw-retail-vinu` (Hybrid, Premium, Central India)
+- [ ] A small single-node cluster (created in Step 4 when it is first needed)
 - [ ] Power BI in the browser, opened from the Fabric portal (https://app.fabric.microsoft.com/home?experience=power-bi) and signed in with a workspace to use. No Power BI Desktop is needed.
 
 ## 1. Resource group
@@ -127,9 +128,38 @@ The first attempt was left on East US. That put the data factory in a different 
 
 ![ADF deployment complete](screenshots/30-adf-deployment.png)
 
-## 5. Resource group check
+## 5. Azure Databricks workspace
 
-The resource group now holds four resources: the data factory, the SQL database, the SQL server and the storage account. Azure Databricks does not exist yet (it is needed in Step 4).
+**a. Marketplace search.** From the resource group choose Create, search "azure databricks" and open the Microsoft "Azure Databricks" tile (the other results are third-party add-ons).
+
+![Marketplace search](screenshots/32-databricks-marketplace-search.png)
+
+**b. Listing.** Subscription `Azure subscription 1`, plan "Azure Databricks", then Create.
+
+![Listing](screenshots/33-databricks-listing.png)
+
+**c. Basics.** Resource group `rg-retail-vinu`, workspace name `dbw-retail-vinu`, region Central India, pricing tier **Premium** (the form's recommended default, so it was left alone). Two things differ from the defaults:
+- **Workspace type: Hybrid.** The form defaults to Serverless, which uses Databricks-managed storage and serverless compute and has no classic cluster in your own subscription. This project reads the lake with a small cluster, so Hybrid ("compute and storage in your Azure account, supports custom compute") is the right choice.
+- **Managed Resource Group name:** `databricks-rg-dbw-retail-vinu`. The field appears after choosing Hybrid and is optional; naming it keeps the `-vinu` convention instead of a random suffix. Databricks keeps its own network, storage account and VMs there, so nothing in it should be edited by hand.
+
+![Basics with Hybrid](screenshots/34-databricks-basics-hybrid.png)
+
+**d. Review + create.** Networking, Encryption, Security & compliance and Tags were left on defaults. Validation succeeded. Secure Cluster Connectivity (No Public IP) is Yes by default, so cluster nodes get no public IPs, and Databricks adds a NAT gateway in the managed group (a small hourly cost). No custom VNet, no customer-managed keys, no compliance profile.
+
+![Review + create](screenshots/35-databricks-review-and-create.png)
+
+**e. Deploy.** The deployment started at 12:11 AM on 18 December and was complete by 12:18 AM at the latest.
+
+![Deployment in progress](screenshots/36-databricks-deployment-in-progress.png)
+![Deployment complete](screenshots/37-databricks-deployment-complete.png)
+
+**f. Workspace overview.** Status Active, workspace type Hybrid, Premium, Central India, Enable No Public IP Yes, managed group `databricks-rg-dbw-retail-vinu`. The workspace URL and the subscription ID are redacted in the screenshot. *Launch Workspace* opens the Databricks UI, where the cluster is created in Step 4.
+
+![Workspace overview](screenshots/38-databricks-overview.png)
+
+## 6. Resource group check
+
+The resource group now holds five resources: the data factory, the SQL database, the SQL server, the storage account and the Databricks workspace. The Databricks managed resource group (`databricks-rg-dbw-retail-vinu`) is separate and appears in the subscription's resource group list. The screenshot below was taken before Databricks existed, so it shows the first four.
 
 ![All resources](screenshots/31-resource-group-all-resources.png)
 
@@ -139,6 +169,7 @@ Regions:
 |---|---|
 | SQL server and database | Central India |
 | Data factory | Central India |
+| Databricks workspace | Central India |
 | Storage account | India South Central |
 
 The storage account is the one remaining difference. India South Central is also the resource group's own location (metadata only), so it is fine to leave: ADF in Central India reaches the lake over the public endpoint either way. If everything must be in Central India, the storage account would also have to be recreated, because a hierarchical namespace cannot be changed after creation and an account cannot be moved between regions.
