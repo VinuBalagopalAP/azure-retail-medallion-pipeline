@@ -16,7 +16,8 @@ To be filled in as each one is created. Resources are deployed to Central India.
 | Resource | Name | Region |
 |---|---|---|
 | Resource group | `rg-retail-vinu` | India South Central (metadata only) |
-| Azure SQL Database | server `sql-retail-vinu`, database `retaildb-vinu` | Central India |
+| Azure SQL server | `sql-retail-vinu` (`sql-retail-vinu.database.windows.net`) | Central India |
+| Azure SQL Database | `retaildb-vinu` on `sql-retail-vinu` | Central India |
 | Storage account (ADLS Gen2) | | Central India |
 | Container | `retail` with `bronze/`, `silver/`, `gold/` | |
 | Data Factory | | Central India |
