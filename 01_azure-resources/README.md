@@ -9,7 +9,7 @@ Create everything inside one resource group and deploy resources to one region, 
 - [x] Resource group `rg-retail-vinu` (group metadata region India South Central)
 - [x] Azure SQL logical server `sql-retail-vinu`, Central India (created in the same wizard as the database)
 - [x] Azure SQL Database `retaildb-vinu` on that server
-- [ ] SQL server firewall: turn on *Allow Azure services* and add your client IP (it was set to No at creation)
+- [x] SQL server network access: public access on for selected networks, *Allow Azure services* on, client IP allowed (done in [Step 2](../02_sql-source/README.md#connecting-to-the-database))
 - [ ] ADLS Gen2 storage account (hierarchical namespace on), container `retail` with `bronze/`, `silver/`, `gold/`
 - [ ] Azure Data Factory instance
 - [ ] Azure Databricks workspace and a small single-node cluster
@@ -57,9 +57,9 @@ The server and the database are created from one wizard, in one deployment (`new
 
 **f. Review + create.** The Networking, Security, Additional settings and Tags tabs were left on their defaults. Create stays greyed out while validation runs, then turns active. The review shows Allow Azure services **No**, TLS 1.2, no private endpoint, service-managed encryption key, a blank database and collation `SQL_Latin1_General_CP1_CI_AS`.
 
-| Review: basics and networking | Review: security and additional settings |
+| Review, top (Create still greyed out) | Review, bottom (Create now active) |
 |---|---|
-| ![Review and create](screenshots/11-sql-review-and-create.png) | ![Review, lower half](screenshots/12-sql-review-security-additional.png) |
+| ![Review, top](screenshots/11-sql-review-and-create.png) | ![Review, bottom](screenshots/12-sql-review-security-additional.png) |
 
 **g. Deploy.** Create starts the deployment, which finishes within a few minutes with "Your deployment is complete". *Go to resource* opens the database, status **Online**, location Central India, pricing tier General Purpose Gen5 2 vCores, server `sql-retail-vinu.database.windows.net`. "No restore point available" is normal for a database this new.
 
@@ -68,7 +68,7 @@ The server and the database are created from one wizard, in one deployment (`new
 | ![Deployment in progress](screenshots/13-sql-deployment-in-progress.png) | ![Deployment complete](screenshots/14-sql-deployment-complete.png) | ![Database overview](screenshots/15-sql-database-overview.png) |
 
 Open items:
-- The firewall is a **server** setting, not a database one. *Allow Azure services and resources to access this server* was **No**. ADF cannot connect until it is Yes. Set it on the server's Networking page and add your client IP.
+- Network access is a **server** setting, not a database one. The server was created with public access off and *Allow Azure services* set to No, so the Query editor could not connect. This was fixed on 17 December 2026 and is documented with screenshots in [Step 2](../02_sql-source/README.md#connecting-to-the-database).
 - Cost: the 247 USD estimate already includes the 37% Azure Hybrid Benefit discount. If you don't hold a SQL Server licence with Software Assurance, set it to No (the price goes up). For 45 rows the free serverless offer, or Serverless with auto-pause, is a better fit than provisioned compute.
 
 

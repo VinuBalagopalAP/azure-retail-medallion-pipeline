@@ -98,7 +98,7 @@ flowchart LR
 ## Status and open items
 
 - [ ] Azure resources created
-- [ ] SQL source tables loaded and counted
+- [x] SQL source tables loaded and counted
 - [ ] Bronze ingestion pipeline run (4 files landed)
 - [ ] Databricks connected to ADLS
 - [ ] Silver table built and validated
