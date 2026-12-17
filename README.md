@@ -11,16 +11,16 @@ Build a pipeline for a retail client with data from several sources, landed in a
 
 ## Resources
 
-To be filled in as each one is created.
+To be filled in as each one is created. Resources are deployed to Central India.
 
 | Resource | Name | Region |
 |---|---|---|
-| Resource group | `rg-retail-vinu` | India South Central |
-| Azure SQL Database | | |
-| Storage account (ADLS Gen2) | | |
+| Resource group | `rg-retail-vinu` | India South Central (metadata only) |
+| Azure SQL Database | server `sql-retail-vinu`, database `retaildb-vinu` | Central India |
+| Storage account (ADLS Gen2) | | Central India |
 | Container | `retail` with `bronze/`, `silver/`, `gold/` | |
-| Data Factory | | |
-| Databricks workspace | | |
+| Data Factory | | Central India |
+| Databricks workspace | | Central India |
 | Key Vault and secret scope | `retail-scope` | |
 | ADF pipelines | `pl_bronze_ingestion`, master pipeline | |
 | Databricks notebooks | `00_config`, `01_bronze_to_silver`, `02_silver_to_gold` | |
