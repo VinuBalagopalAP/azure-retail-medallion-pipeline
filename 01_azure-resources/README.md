@@ -157,6 +157,10 @@ The first attempt was left on East US. That put the data factory in a different 
 
 ![Workspace overview](screenshots/38-databricks-overview.png)
 
+**g. Launch the workspace.** *Launch Workspace* signs in with the same Azure account and opens the Databricks home page for `dbw-retail-vinu`. The left menu has Workspace (notebooks), Compute (clusters) and Jobs & Pipelines, which Steps 4 to 7 use. The "Set up your workspace" and Genie banners can be ignored.
+
+![Databricks home](screenshots/39-databricks-workspace-home.png)
+
 ## 6. Resource group check
 
 The resource group now holds five resources: the data factory, the SQL database, the SQL server, the storage account and the Databricks workspace. The Databricks managed resource group (`databricks-rg-dbw-retail-vinu`) is separate and appears in the subscription's resource group list. The screenshot below was taken before Databricks existed, so it shows the first four.
