@@ -46,6 +46,44 @@ To be filled in as each one is created.
 
 Azure SQL DB + GitHub JSON → ADF → ADLS Gen2 Bronze → Databricks → Silver (Delta) → Gold (Delta) → Power BI
 
+```mermaid
+flowchart LR
+    subgraph SRC["Sources"]
+        SQL[("Azure SQL DB<br/>products, stores, transactions")]
+        API["GitHub API<br/>customers.json"]
+    end
+
+    subgraph ADF["Azure Data Factory"]
+        ING["pl_bronze_ingestion<br/>ForEach + Copy"]
+        MASTER["Master pipeline<br/>schedule trigger"]
+    end
+
+    subgraph LAKE["ADLS Gen2 · container retail"]
+        BR["Bronze<br/>raw Parquet + JSON"]
+        SI["Silver<br/>cleaned, joined Delta"]
+        GO["Gold<br/>aggregates Delta"]
+    end
+
+    subgraph DBX["Azure Databricks · PySpark"]
+        N1["01_bronze_to_silver"]
+        N2["02_silver_to_gold"]
+    end
+
+    KV["Key Vault<br/>secret scope retail-scope"]
+    PBI["Power BI<br/>sales dashboard"]
+
+    SQL --> ING
+    API --> ING
+    ING --> BR
+    BR --> N1 --> SI
+    SI --> N2 --> GO
+    GO --> PBI
+    MASTER -. runs .-> ING
+    MASTER -. runs .-> N1
+    MASTER -. runs .-> N2
+    KV -. storage key .-> DBX
+```
+
 ## Expected values
 
 | Check | Expected |
