@@ -15,8 +15,8 @@ To be filled in as each one is created.
 
 | Resource | Name | Region |
 |---|---|---|
-| Resource group | `rg-retail-project` (planned) | |
-| Azure SQL Database | `retaildb` | |
+| Resource group | `rg-retail-vinu` | India South Central |
+| Azure SQL Database | | |
 | Storage account (ADLS Gen2) | | |
 | Container | `retail` with `bronze/`, `silver/`, `gold/` | |
 | Data Factory | | |
