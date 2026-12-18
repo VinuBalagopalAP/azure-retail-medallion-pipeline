@@ -132,6 +132,11 @@ After the run, **Compute** shows `cluster-retail-vinu` terminated, with no activ
 
 Passwords, keys and tokens are not in the export; supply them as parameters when deploying. The Databricks user in the notebook paths, the workspace URL and the identity IDs are replaced with placeholders, so set those first. The server, storage, user and cluster values also need changing for new resources.
 
+To export it:
+
+1. In ADF Studio open **Manage → ARM template** and choose **Export** on *Export ARM template*. ![](screenshots/45-arm-template-export.png)
+2. The notifications panel confirms **ARM template downloaded**. The browser saves `arm_template.zip`. ![](screenshots/46-arm-template-downloaded.png)
+
 ## Check
 
 Expected: all activities green. Verified on 18 December 2026: `run_bronze`, `nb_silver` and `nb_gold` all **Succeeded** ([screenshot](screenshots/29-all-succeeded.png)).
