@@ -103,13 +103,14 @@ flowchart LR
 - [x] SQL source tables loaded and counted
 - [x] Bronze ingestion pipeline run (4 files landed)
 - [x] Databricks connected to ADLS
-- [ ] Silver table built and validated
+- [x] Silver table built and validated
 - [ ] Gold tables built and validated
 - [ ] ADF master pipeline and trigger run end to end
 - [ ] Power BI report built in the web service
 
 **Notes:**
-- The customers JSON shows `customer_id`, `first_name`, `last_name`, `email`, `phone`, `city`, `registration_date` (seen in the raw file, 18 December 2026); confirm types with `printSchema()` in Silver.
+- The customers JSON shows `customer_id`, `first_name`, `last_name`, `email`, `phone`, `city`, `registration_date` (seen in the raw file, 18 December 2026); Silver drops `phone`.
+- The workspace has the legacy Hive metastore disabled, so Silver is read by path. Power BI will likely need Gold tables in Unity Catalog.
 - Use the Raw GitHub URL in ADF, not the `blob` page.
 - `transactions.customer_id` has no foreign key, so use a left join to customers.
 
