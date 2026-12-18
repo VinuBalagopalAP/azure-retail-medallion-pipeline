@@ -203,6 +203,8 @@ The customers file has 50 records. The expected 21 distinct customers in Silver 
 1. **Publish all** lists the new pipeline, then **Publish**. ![](screenshots/89-pipeline-publish-pending.png)
 2. "Publishing completed, successfully published". ![](screenshots/90-pipeline-published.png)
 
+A copy of the source file is kept in this folder as [`customers.json`](customers.json) (50 sample records), in case the original URL changes. The pipeline still reads it from GitHub.
+
 ## Check
 
 Output, 3 Parquet files and 1 JSON file (verified 18 December 2026):
