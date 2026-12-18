@@ -2,12 +2,12 @@
 
 Let Databricks read and write the lake without pasting keys into notebooks.
 
-**Status:** in progress. The Key Vault and the secret are done. The secret scope, cluster and notebook run are still to do.
+**Status:** in progress. The Key Vault, secret and secret scope are done. The cluster and notebook run are still to do.
 
 ## Steps
 
 - [x] Create Key Vault `kv-retail-vinu` and add the storage key as secret `adls-key`
-- [ ] Create the Key Vault-backed secret scope `retail-scope`
+- [x] Create the Key Vault-backed secret scope `retail-scope`
 - [ ] Notebook [`00_config`](00_config.py): set the Spark config and the `bronze_path`, `silver_path`, `gold_path` variables
 - [ ] Check: `dbutils.fs.ls(bronze_path)` lists customer, product, store, transaction
 
@@ -37,6 +37,14 @@ Why access policy: with RBAC, roles must be assigned before anyone can add or re
 ## c. Secret scope values
 
 **Settings, Properties** gives the two values the scope form needs: **Vault URI** (DNS Name) and **Resource ID**. ![](screenshots/16-key-vault-properties.png)
+
+## d. Create the secret scope
+
+1. Get the workspace URL from the `dbw-retail-vinu` overview. ![](screenshots/17-databricks-workspace-overview.png)
+2. Copy the vault's **Resource ID** from **Properties**. ![](screenshots/18-key-vault-resource-id-copied.png)
+3. Copy the **Vault URI** from the vault overview. ![](screenshots/19-key-vault-uri-copied.png)
+4. Open `<workspace URL>#secrets/createScope`. Scope name `retail-scope`, manage principal **Creator**, DNS Name = Vault URI, Resource ID = the vault's Resource ID. ![](screenshots/20-create-secret-scope-form.png)
+5. **Create** confirms that `retail-scope` was added. Its secrets are managed in Key Vault. ![](screenshots/21-secret-scope-created.png)
 
 ## Check
 

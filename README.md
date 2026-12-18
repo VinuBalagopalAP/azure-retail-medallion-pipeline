@@ -23,7 +23,7 @@ To be filled in as each one is created. The target region is Central India. The 
 | Data Factory | `adf-retail-vinu` | Central India |
 | Databricks workspace | `dbw-retail-vinu` (Hybrid, Premium; managed group `databricks-rg-dbw-retail-vinu`) | Central India |
 | Key Vault | `kv-retail-vinu` (secret `adls-key`) | Central India |
-| Databricks secret scope | `retail-scope` (not created yet) | |
+| Databricks secret scope | `retail-scope` (backed by `kv-retail-vinu`) | |
 | ADF pipelines | `pl_bronze_ingestion`, master pipeline | |
 | Databricks notebooks | `00_config`, `01_bronze_to_silver`, `02_silver_to_gold` | |
 
