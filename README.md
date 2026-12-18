@@ -107,7 +107,7 @@ flowchart LR
 - [ ] Power BI report built in the web service
 
 **Notes:**
-- The customers JSON schema is unverified; run `printSchema()` before trusting the Silver column names.
+- The customers JSON shows `customer_id`, `first_name`, `last_name`, `email`, `phone`, `city`, `registration_date` (seen in the raw file, 18 December 2026); confirm types with `printSchema()` in Silver.
 - Use the Raw GitHub URL in ADF, not the `blob` page.
 - `transactions.customer_id` has no foreign key, so use a left join to customers.
 

@@ -57,6 +57,15 @@ The final screen shows the result:
 
 Only this final screen was captured. There are no separate screenshots of scripts 01 to 03 running, but the three tables and the correct row counts show they all ran.
 
+## Recreating the database (18 December 2026)
+
+`retaildb-vinu` was deleted to stop the provisioned compute charges (the server `sql-retail-vinu` was kept), then created again under the same name, so `ls_azuresql` needs no change. The three scripts were run again in the same order.
+
+1. `01_products.sql`: 10 rows inserted. ![](screenshots/09-recreated-products-loaded.png)
+2. `02_stores.sql`: 5 rows inserted. ![](screenshots/10-recreated-stores-loaded.png)
+3. `03_transactions.sql`: 30 rows inserted. ![](screenshots/11-recreated-transactions-loaded.png)
+4. `04_verify_counts.sql`: products 10, stores 5, transactions 30. ![](screenshots/12-recreated-counts-verified.png)
+
 ## Check
 
 Expected: `SELECT COUNT(*)` returns 10, 5 and 30.

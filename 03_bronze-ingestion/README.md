@@ -2,12 +2,12 @@
 
 Land the raw data in `retail/bronze` with no transformation.
 
-**Status:** in progress. Linked services done and published; datasets and pipeline next.
+**Status:** in progress. Linked services and datasets done and published; pipeline next.
 
 ## Steps
 
 - [x] Linked services: `ls_azuresql`, `ls_adls`, `ls_http_github` (use the **Raw** GitHub URL, not the `blob` page)
-- [ ] Datasets: `ds_sql_table`, `ds_parquet_bronze`, `ds_http_customers`, `ds_json_bronze`
+- [x] Datasets: `ds_sql_table`, `ds_parquet_bronze`, `ds_http_customers`, `ds_json_bronze`
 - [ ] Pipeline `pl_bronze_ingestion`: ForEach over a `tables` array parameter with one Copy activity, plus a customers Copy
 - [ ] Debug, check row counts (30 / 5 / 10), publish
 
@@ -58,6 +58,63 @@ Land the raw data in `retail/bronze` with no transformation.
 1. **Validate all**: "Your factory has been validated. No errors were found." ![](screenshots/15-validate-all-no-errors.png)
 2. **Publish all**, then **Publish**: "Publishing, deploying changes to the factory". ![](screenshots/16-publishing.png)
 3. "Publishing completed, successfully published". Publish all is greyed out and the grey dot is gone. ![](screenshots/17-publishing-completed.png)
+
+### f. Retest after recreating the database
+
+After `retaildb-vinu` was recreated ([Step 2](../02_sql-source/README.md#recreating-the-database-18-december-2026)), `ls_azuresql` was opened and **Test connection** showed **Connection successful** with no changes to save. The edit form shows *Enter manually* as the account selection, with the server `sql-retail-vinu.database.windows.net`. ![](screenshots/48-ls-azuresql-retest.png)
+
+## 2. Datasets
+
+In progress: All four datasets are published.
+
+1. **Author** (pencil icon), **Datasets** menu, **New dataset**. ![](screenshots/18-new-dataset-menu.png)
+2. Search `azure sql`, select **Azure SQL Database** (not Managed Instance), then **Continue**. ![](screenshots/19-new-dataset-azure-sql.png)
+3. The same tile also appears when searching just `sql`, among several look-alikes. ![](screenshots/20-new-dataset-sql-search.png)
+4. Name `ds_sql_table`, linked service `ls_azuresql`, table left unselected, **Import schema: None**, then **OK**. ![](screenshots/21-ds-sql-table-properties.png)
+5. The dataset opens as an unpublished draft (**Publish all (1)**). ![](screenshots/22-ds-sql-table-created.png)
+6. **Parameters** tab: add `table_name` (String, no default). ![](screenshots/23-ds-sql-table-parameter.png)
+7. **Connection** tab: **Test connection** shows **Connection successful**. The table is not yet set. ![](screenshots/24-ds-sql-table-test-successful.png)
+8. Tick **Enter manually** and use **Add dynamic content** to pick the `table_name` parameter. ![](screenshots/25-ds-sql-table-dynamic-content.png)
+9. Watch which box gets it. Here `@dataset().table_name` landed in the **schema** box. The correct setting is schema `dbo` and table `@dataset().table_name`. ![](screenshots/26-ds-sql-table-wrong-box.png)
+10. Fix: type `dbo` in the schema box, then add the same dynamic content in the table box. ![](screenshots/27-ds-sql-table-table-expression.png)
+11. The table now reads `dbo` . `@dataset().table_name`. ![](screenshots/28-ds-sql-table-fixed.png)
+12. **Preview data** asks for the parameter value; enter `products`. ![](screenshots/29-ds-sql-table-preview-parameter.png)
+13. The preview returns the 10 product rows, so the parameterised dataset works. ![](screenshots/30-ds-sql-table-preview-products.png)
+
+### `ds_parquet_bronze` (sink: Parquet in the lake)
+
+1. **New dataset**, search `gen2`, select **Azure Data Lake Storage Gen2**, **Continue**. ![](screenshots/31-new-dataset-adls-gen2.png)
+2. Format **Parquet**, **Continue**. ![](screenshots/32-new-dataset-parquet.png)
+3. Name `ds_parquet_bronze`, linked service `ls_adls`, path left empty, **Import schema: None**, **OK**. ![](screenshots/33-ds-parquet-bronze-properties.png)
+4. On **Connection**, set the path below (compression stays `snappy`). The expressions use a `table_name` parameter. ![](screenshots/34-ds-parquet-bronze-path.png)
+
+   | Box | Value |
+   |---|---|
+   | File system | `retail` |
+   | Directory | `bronze/@{dataset().table_name}` |
+   | File name | `@{dataset().table_name}.parquet` |
+
+### `ds_http_customers` (source: customers JSON)
+
+1. **New dataset**, search `http`, select **HTTP**, **Continue**. ![](screenshots/35-new-dataset-http.png)
+2. Format **JSON**, **Continue**. ![](screenshots/36-new-dataset-json.png)
+3. Name `ds_http_customers`, linked service `ls_http_github`, **Import schema: None**. The **Relative URL** should be `customers%20(1).json`, the file linked in the project brief. The screenshot was taken before it was typed. ![](screenshots/37-ds-http-customers-properties.png)
+4. Type the relative URL, then **OK**. ![](screenshots/38-ds-http-customers-relative-url.png)
+5. The dataset is created and **Test connection** shows **Connection successful**. This tests the linked service's base URL, not that the file exists. **Preview data** was greyed out when this was taken. ![](screenshots/39-ds-http-customers-created.png)
+6. Opening the raw URL in a browser returns the customer records, so the file exists. Fields seen: `customer_id`, `first_name`, `last_name`, `email`, `phone`, `city`, `registration_date`. ![](screenshots/40-customers-json-raw-url.png)
+
+### `ds_json_bronze` (sink: customers JSON in the lake)
+
+1. **New dataset**, search `gen2`, select **Azure Data Lake Storage Gen2**, **Continue**. ![](screenshots/41-new-dataset-json-sink.png)
+2. Format **JSON**, **Continue**. ![](screenshots/42-new-dataset-json-format.png)
+3. Name `ds_json_bronze`, linked service `ls_adls`, path `retail` / `bronze/customers` / `customers.json`, then **OK**. Set **Import schema** to **None**, because the file does not exist until the pipeline runs. All four datasets now show, with **Publish all (4)**. ![](screenshots/43-ds-json-bronze-created.png)
+
+### Validate and publish the datasets
+
+1. **Validate all**: no errors were found. ![](screenshots/44-datasets-validate-no-errors.png)
+2. **Publish all** lists the four new datasets, then **Publish**. ![](screenshots/45-datasets-publish-pending.png)
+3. "Deploying changes to the factory". ![](screenshots/46-datasets-publishing.png)
+4. "Publishing completed, successfully published". ![](screenshots/47-datasets-published.png)
 
 ## Check
 
