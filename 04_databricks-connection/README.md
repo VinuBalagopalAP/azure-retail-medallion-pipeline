@@ -2,13 +2,41 @@
 
 Let Databricks read and write the lake without pasting keys into notebooks.
 
-**Status:** not started
+**Status:** in progress. The Key Vault and the secret are done. The secret scope, cluster and notebook run are still to do.
 
 ## Steps
 
-- [ ] Store the storage key in a Key Vault-backed secret scope (`retail-scope`)
-- [ ] Notebook `00_config`: set the Spark config and the `bronze_path`, `silver_path`, `gold_path` variables
+- [x] Create Key Vault `kv-retail-vinu` and add the storage key as secret `adls-key`
+- [ ] Create the Key Vault-backed secret scope `retail-scope`
+- [ ] Notebook [`00_config`](00_config.py): set the Spark config and the `bronze_path`, `silver_path`, `gold_path` variables
 - [ ] Check: `dbutils.fs.ls(bronze_path)` lists customer, product, store, transaction
+
+## a. Create the Key Vault
+
+1. **Basics:** resource group `rg-retail-vinu`, name `kv-retail-vinu`, Central India, Standard. ![](screenshots/01-key-vault-basics.png)
+2. Recovery options left at the defaults: soft delete 90 days, purge protection off. ![](screenshots/02-key-vault-recovery-options.png)
+3. **Access configuration** defaults to Azure role-based access control. ![](screenshots/03-access-config-rbac-default.png)
+4. **Networking:** public access from all networks. ![](screenshots/04-key-vault-networking.png)
+5. The first review still showed RBAC, so it was changed before creating. ![](screenshots/05-review-rbac-before-change.png)
+6. Switch to **Vault access policy**. The creator gets an access policy with Get, List and Set on secrets. ![](screenshots/06-access-config-vault-policy.png)
+7. Review shows "Vault access policy", then **Create**. ![](screenshots/07-review-vault-policy.png)
+8. Deployment in progress. ![](screenshots/08-deployment-in-progress.png)
+9. Deployment complete. ![](screenshots/09-deployment-complete.png)
+10. Vault overview. ![](screenshots/10-key-vault-overview.png)
+
+Why access policy: with RBAC, roles must be assigned before anyone can add or read a secret, and that needs role-assignment rights on the shared subscription.
+
+## b. Add the storage key as a secret
+
+1. `storageretailvinu`, **Security + networking**, **Access keys**: copy key1 while it stays masked. ![](screenshots/11-storage-access-keys.png)
+2. A secret is not a key. **Objects, Keys** creates encryption keys and has no field for a value. ![](screenshots/12-keys-page-not-secrets.png)
+3. Open **Objects, Secrets**, then **+ Generate/Import**. ![](screenshots/13-secrets-empty.png)
+4. Upload options **Manual**, name `adls-key`, paste key1 as the value, **Create**. ![](screenshots/14-create-secret-adls-key.png)
+5. `adls-key` is listed as Enabled. ![](screenshots/15-secret-created.png)
+
+## c. Secret scope values
+
+**Settings, Properties** gives the two values the scope form needs: **Vault URI** (DNS Name) and **Resource ID**. ![](screenshots/16-key-vault-properties.png)
 
 ## Check
 
