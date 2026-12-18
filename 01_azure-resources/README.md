@@ -180,7 +180,7 @@ The storage account is the one remaining difference. India South Central is also
 
 Network access is a **server** setting, not a database one. The server was created with public access off and *Allow Azure services* set to No, so the Query editor could not connect. This was fixed on 17 December 2026 and is documented with screenshots in [Step 2](../02_sql-source/README.md#connecting-to-the-database).
 
-Open items:
+Note:
 
 - Cost: the 247 USD estimate already includes the 37% Azure Hybrid Benefit discount. If you don't hold a SQL Server licence with Software Assurance, set it to No (the price goes up). For 45 rows the free serverless offer, or Serverless with auto-pause, is a better fit than provisioned compute.
 

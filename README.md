@@ -108,7 +108,7 @@ flowchart LR
 | Gold store totals | Bangalore 42,186.91, Delhi 37,333.92, Chennai 29,284.99, Pune 24,072.92, Mumbai 1,692.00 (sum 134,570.74) |
 | Power BI cards | 134,570.74 and 101 |
 
-## Status and open items
+## Status
 
 - [x] Azure resources created
 - [x] SQL source tables loaded and counted
@@ -124,7 +124,3 @@ flowchart LR
 - The workspace has the legacy Hive metastore disabled, so Silver and Gold are written and read by path. `03_publish_gold` copies the Gold tables into Unity Catalog for Power BI.
 - Use the Raw GitHub URL in ADF, not the `blob` page.
 - `transactions.customer_id` has no foreign key, so use a left join to customers.
-
-## Keeping this README in sync
-
-When a step is finished, tick its box above, set **Status** in that step's README, and add the resource names to the table.
