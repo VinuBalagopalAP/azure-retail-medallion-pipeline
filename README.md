@@ -35,6 +35,7 @@ The target region is Central India. The storage account is in India South Centra
 
 ## Source data and guide
 
+- [Setup notes](docs/setup-notes.md): the whole process, rebuild checklist, problems met and costs
 - [Project brief](docs/project-3-brief.docx): requirements and the SQL DDL and inserts
 - [Build guide](docs/build-guide.pdf): the overall plan from Azure resources to Power BI
 - [Suggested project title](docs/suggested-project-title.docx): resume-style description
