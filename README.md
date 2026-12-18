@@ -27,7 +27,9 @@ To be filled in as each one is created. The target region is Central India. The 
 | Databricks secret scope | `retail-scope` (backed by `kv-retail-vinu`) | |
 | ADF pipelines | `pl_bronze_ingestion`, `pl_retail_master` | |
 | ADF trigger | `tr_daily_6am` (daily 06:00 India time, currently stopped) | |
-| Databricks notebooks | `00_config`, `01_bronze_to_silver`, `02_silver_to_gold` | |
+| Databricks notebooks | `00_config`, `01_bronze_to_silver`, `02_silver_to_gold`, `03_publish_gold` | |
+| Unity Catalog schema | `dbw_retail_vinu.retail` (copies of the four Gold tables) | |
+| Power BI workspace | `ws-retail-vinu` (Fabric trial) | Central India |
 
 ## Source data and guide
 
@@ -111,7 +113,7 @@ flowchart LR
 
 **Notes:**
 - The customers JSON shows `customer_id`, `first_name`, `last_name`, `email`, `phone`, `city`, `registration_date` (seen in the raw file, 18 December 2026); Silver drops `phone`.
-- The workspace has the legacy Hive metastore disabled, so Silver and Gold are written and read by path. Power BI will likely need Gold tables in Unity Catalog.
+- The workspace has the legacy Hive metastore disabled, so Silver and Gold are written and read by path. `03_publish_gold` copies the Gold tables into Unity Catalog for Power BI.
 - Use the Raw GitHub URL in ADF, not the `blob` page.
 - `transactions.customer_id` has no foreign key, so use a left join to customers.
 

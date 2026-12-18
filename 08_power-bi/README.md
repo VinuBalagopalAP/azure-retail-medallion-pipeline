@@ -2,18 +2,51 @@
 
 Report on the Gold tables, built in the **Power BI web service**, opened from the Fabric portal at <https://app.fabric.microsoft.com/home?experience=power-bi>. There is no Power BI Desktop in this project.
 
-**Status:** not started
+**Status:** in progress. Workspace created and Gold tables published to Unity Catalog on 18 December 2026.
 
 ## Steps
 
-- [ ] Open the Fabric portal's Power BI experience, sign in, and pick or create a workspace
-- [ ] Bring in the Gold tables. Preferred: a dataflow (Dataflow Gen2 or Power Query Online) using the Azure Databricks connector (server hostname and HTTP path from the cluster), import mode. Fallback: export the Gold tables from Databricks as CSV and upload them. Which route works depends on the Power BI licence, so confirm it when this step starts
+- [x] Create the workspace `ws-retail-vinu` on the Fabric trial capacity
+- [x] Publish the Gold tables to `dbw_retail_vinu.retail` with [`03_publish_gold`](03_publish_gold.py)
+- [ ] Bring the tables into Power BI with the Azure Databricks connector (server hostname and HTTP path from the cluster), import mode. Fallback: export them as CSV and upload
 - [ ] Build the report in the browser editor: cards, sales trend line, store bar, category donut, top products table, slicers
 - [ ] Measures: Total Sales, Total Units, Transactions, Avg Order Value = `DIVIDE([Total Sales],[Transactions])`
 - [ ] Reports saved in a workspace are already published, so share the workspace or report link if needed
 
+## Walkthrough
+
+### Workspace
+
+In **Workspaces > New workspace**, set the name `ws-retail-vinu`, description `Azure retail medallion pipeline report`, type **Fabric Trial** (capacity in Central India) and the small semantic model storage format. A Power BI Pro workspace cannot run Dataflow Gen2.
+
+1. The empty workspace. ![](screenshots/01-workspace-created.png)
+
+### Gold tables in Unity Catalog
+
+The Gold tables are Delta folders, and the legacy Hive metastore is disabled, so they are copied into Unity Catalog for the connector to list.
+
+2. The workspace has its own catalog, `dbw_retail_vinu`. ![](screenshots/02-catalog-list.png)
+3. Create `03_publish_gold` in the Workspace folder `retail-pipeline`, attach `cluster-retail-vinu` and run all. `00_config` lists Bronze, then the four tables are written. ![](screenshots/03-publish-run.png)
+4. The totals match Silver: 134,570.74 sales and 101 units. ![](screenshots/04-totals-check.png)
+5. Add the notebook title and section headings. ![](screenshots/05-titles-top.png)
+6. The **Check** heading above the totals query. ![](screenshots/06-titles-check.png)
+
+Before running:
+
+- A new notebook may attach to **Serverless**. Choose the cluster instead, because `00_config` sets the storage key in the Spark configuration.
+- Code pasted from a terminal can carry extra leading spaces, which Python rejects. Remove them with Shift+Tab.
+
+The catalog tables are copies. After a pipeline run, run `03_publish_gold` again before refreshing the report.
+
 ## Check
 
-Expected: cards show 134,570.74 and 101. If the data comes from a dataflow, the Databricks cluster must be running when you refresh it.
+| Table | Rows |
+|---|---|
+| `sales_summary` | 30 |
+| `store_performance` | 5 |
+| `category_performance` | 4 |
+| `customer_spend` | 21 |
+
+Expected in the report: cards show 134,570.74 and 101. If the data comes from a dataflow, the Databricks cluster must be running when you refresh it.
 
 See the [build guide](../docs/build-guide.pdf) for the full walkthrough.
