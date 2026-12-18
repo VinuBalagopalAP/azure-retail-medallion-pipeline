@@ -2,18 +2,18 @@
 
 Report on the Gold tables, built in the **Power BI web service**, opened from the Fabric portal at <https://app.fabric.microsoft.com/home?experience=power-bi>. There is no Power BI Desktop in this project.
 
-**Status:** in progress. Gold tables published to Unity Catalog, Databricks and Lakehouse connections set up, dataflow ready to run (18 December 2026).
+**Status:** complete (18 December 2026). The report `rpt_retail_vinu` is saved in `ws-retail-vinu`, built on the semantic model `sm_retail_vinu`.
 
 ## Steps
 
 - [x] Create the workspace `ws-retail-vinu` on the Fabric trial capacity
 - [x] Publish the Gold tables to `dbw_retail_vinu.retail` with [`03_publish_gold`](03_publish_gold.py)
 - [x] Create the Lakehouse `lh_retail_vinu` and the Dataflow Gen2 `df_gold_vinu`
-- [ ] Load the four tables into the Lakehouse with the Azure Databricks connector
-- [ ] Create the semantic model on the Lakehouse tables (Direct Lake)
-- [ ] Build the report in the browser editor: cards, sales trend line, store bar, category donut, top products table, slicers
-- [ ] Measures: Total Sales, Total Units, Transactions, Avg Order Value = `DIVIDE([Total Sales],[Transactions])`
-- [ ] Reports saved in a workspace are already published, so share the workspace or report link if needed
+- [x] Load the four tables into the Lakehouse with the Azure Databricks connector
+- [x] Create the semantic model on the Lakehouse tables (Direct Lake)
+- [x] Build the report in the browser editor: cards, sales trend line, store bar, category donut, top products table, slicers
+- [x] Measures: Total Sales, Total Units, Transactions, Avg Order Value = `DIVIDE([Total Sales],[Transactions])`
+- [x] Reports saved in a workspace are already published, so share the workspace or report link if needed
 
 ## Walkthrough
 
@@ -60,6 +60,41 @@ The dataflow copies the catalog tables into a Lakehouse, and the report's semant
 19. An existing connection from the shared account is preselected (name hidden). Do not use it. ![](screenshots/19-existing-lakehouse-connection.png)
 20. Create `conn_lakehouse_vinu` with an organizational account. ![](screenshots/20-new-lakehouse-connection.png)
 21. The warnings clear and the default destination is `lh_retail_vinu`. Click **Save & run** with the cluster running. ![](screenshots/21-ready-to-run.png)
+22. The run starts. ![](screenshots/22-run-started.png)
+23. **Recent runs** shows the on-demand run, started at 3:27 PM, in progress. ![](screenshots/23-run-details-in-progress.png)
+24. The run list. Refresh it until the status changes to succeeded. ![](screenshots/24-recent-runs-in-progress.png)
+25. The run succeeded in 32 seconds, with a listed start time of 3:30 PM. ![](screenshots/25-run-succeeded.png)
+26. All four writes to the Lakehouse succeeded. ![](screenshots/26-run-activities-succeeded.png)
+27. The four tables are listed in `lh_retail_vinu` under **Tables > dbo**. ![](screenshots/27-lakehouse-tables.png)
+28. `category_performance`: 4 rows, adding up to 134,570.74 sales and 101 units. ![](screenshots/28-preview-category-performance.png)
+29. `customer_spend`: 21 rows. ![](screenshots/29-preview-customer-spend.png)
+30. `store_performance`: 5 rows, with the expected store totals. ![](screenshots/30-preview-store-performance.png)
+31. `sales_summary`: 30 rows. ![](screenshots/31-preview-sales-summary.png)
+
+### Semantic model
+
+32. In the Lakehouse, **New semantic model**: name `sm_retail_vinu`, workspace `ws-retail-vinu`, all four `dbo` tables. It uses Direct Lake. ![](screenshots/32-new-semantic-model.png)
+33. The model opens with the four tables and no relationships. ![](screenshots/33-semantic-model-view.png)
+34. Select `sales_summary`, add a **New measure** and enter `Total Sales`. ![](screenshots/34-measure-total-sales.png)
+35. All four measures are in `sales_summary`: `Total Sales`, `Total Units`, `Transactions` and `Avg Order Value`. The crossed-eye icons show the table is hidden at this point; unhide it before building the report. ![](screenshots/35-four-measures.png)
+36. `sales_summary` is unhidden, ready for the report. ![](screenshots/36-table-unhidden.png)
+
+```dax
+Total Sales = SUM(sales_summary[total_sales_amount])
+Total Units = SUM(sales_summary[total_quantity_sold])
+Transactions = SUM(sales_summary[number_of_transactions])
+Avg Order Value = DIVIDE([Total Sales], [Transactions])
+```
+
+### Report
+
+37. From the semantic model, **File > Create new report**. ![](screenshots/37-create-new-report.png)
+38. The finished page: four cards, sales by date, category and store, the product table and two slicers. Totals are 134,570.74 sales (shown as 134.57K), 101 units, 30 transactions and an average order value of about 4,485.69 (shown as 4.49K). ![](screenshots/38-finished-report.png)
+39. A theme is applied and the report is saved as `rpt_retail_vinu`. ![](screenshots/39-report-saved-themed.png)
+
+### Report file
+
+[`rpt_retail_vinu.pbix`](rpt_retail_vinu.pbix) was downloaded from the service. It holds the report layout and theme (Frontier), not the data: it connects live to `sm_retail_vinu` in `ws-retail-vinu`, so it needs access to that workspace to show values.
 
 ## Check
 

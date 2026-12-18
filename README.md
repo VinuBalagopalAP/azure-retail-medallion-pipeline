@@ -30,6 +30,8 @@ To be filled in as each one is created. The target region is Central India. The 
 | Databricks notebooks | `00_config`, `01_bronze_to_silver`, `02_silver_to_gold`, `03_publish_gold` | |
 | Unity Catalog schema | `dbw_retail_vinu.retail` (copies of the four Gold tables) | |
 | Power BI workspace | `ws-retail-vinu` (Fabric trial) | Central India |
+| Lakehouse and dataflow | `lh_retail_vinu`, `df_gold_vinu` | |
+| Semantic model and report | `sm_retail_vinu` (Direct Lake), `rpt_retail_vinu` | |
 
 ## Source data and guide
 
@@ -109,7 +111,7 @@ flowchart LR
 - [x] Silver table built and validated
 - [x] Gold tables built and validated
 - [x] ADF master pipeline run end to end; daily trigger created, then stopped
-- [ ] Power BI report built in the web service
+- [x] Power BI report built in the web service
 
 **Notes:**
 - The customers JSON shows `customer_id`, `first_name`, `last_name`, `email`, `phone`, `city`, `registration_date` (seen in the raw file, 18 December 2026); Silver drops `phone`.
