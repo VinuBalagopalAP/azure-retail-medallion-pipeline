@@ -2,7 +2,7 @@
 
 Report on the Gold tables, built in the **Power BI web service**, opened from the Fabric portal at <https://app.fabric.microsoft.com/home?experience=power-bi>. There is no Power BI Desktop in this project.
 
-**Status:** in progress. Gold tables published to Unity Catalog, Lakehouse and dataflow created, and the Databricks connection being set up (18 December 2026).
+**Status:** in progress. Gold tables published to Unity Catalog, Databricks and Lakehouse connections set up, dataflow ready to run (18 December 2026).
 
 ## Steps
 
@@ -53,6 +53,13 @@ The dataflow copies the catalog tables into a Lakehouse, and the report's semant
 13. Paste both into the connection form. The default authentication kind is **Databricks Client Credentials**; change it to a personal access token, and shorten the connection name to `conn_databricks_vinu`. ![](screenshots/13-connection-settings.png)
 14. In Databricks, **Settings > Developer > Access tokens**, generate `powerbi-vinu` for 7 days with the **BI Tools** scope. ![](screenshots/14-generate-token.png)
 15. The new token is listed next to the one ADF uses. It expires on 25 December 2026. ![](screenshots/15-token-listed.png)
+
+16. Paste the token and click **Next**. ![](screenshots/16-token-entered.png)
+17. Tick the four tables under `dbw_retail_vinu > retail` and click **Create**. ![](screenshots/17-select-tables.png)
+18. The queries load, but the Lakehouse destination needs credentials. Click **Configure connection**. ![](screenshots/18-destination-needs-credentials.png)
+19. An existing connection from the shared account is preselected (name hidden). Do not use it. ![](screenshots/19-existing-lakehouse-connection.png)
+20. Create `conn_lakehouse_vinu` with an organizational account. ![](screenshots/20-new-lakehouse-connection.png)
+21. The warnings clear and the default destination is `lh_retail_vinu`. Click **Save & run** with the cluster running. ![](screenshots/21-ready-to-run.png)
 
 ## Check
 
