@@ -2,14 +2,14 @@
 
 Let Databricks read and write the lake without pasting keys into notebooks.
 
-**Status:** in progress. The Key Vault, secret and secret scope are done. The cluster and notebook run are still to do.
+**Status:** complete. `00_config` ran on `cluster-retail-vinu` and listed the four Bronze folders.
 
 ## Steps
 
 - [x] Create Key Vault `kv-retail-vinu` and add the storage key as secret `adls-key`
 - [x] Create the Key Vault-backed secret scope `retail-scope`
-- [ ] Notebook [`00_config`](00_config.py): set the Spark config and the `bronze_path`, `silver_path`, `gold_path` variables
-- [ ] Check: `dbutils.fs.ls(bronze_path)` lists customer, product, store, transaction
+- [x] Notebook [`00_config`](00_config.py): set the Spark config and the `bronze_path`, `silver_path`, `gold_path` variables
+- [x] Check: `dbutils.fs.ls(bronze_path)` lists customer, product, store, transaction
 
 ## a. Create the Key Vault
 
@@ -45,6 +45,20 @@ Why access policy: with RBAC, roles must be assigned before anyone can add or re
 3. Copy the **Vault URI** from the vault overview. ![](screenshots/19-key-vault-uri-copied.png)
 4. Open `<workspace URL>#secrets/createScope`. Scope name `retail-scope`, manage principal **Creator**, DNS Name = Vault URI, Resource ID = the vault's Resource ID. ![](screenshots/20-create-secret-scope-form.png)
 5. **Create** confirms that `retail-scope` was added. Its secrets are managed in Key Vault. ![](screenshots/21-secret-scope-created.png)
+
+## e. Create the cluster
+
+1. **Compute, All-purpose compute** has no compute yet. ![](screenshots/22-compute-page-empty.png)
+2. The default form: single node `Standard_D4ds_v5`, 20 minute auto-terminate, Photon on. The banner says the size was reduced to fit the quota and that Central India has limited VM capacity. ![](screenshots/23-create-compute-defaults.png)
+3. Changed before creating: name `cluster-retail-vinu`, Photon off (2 to 1 DBU/h), access mode **Dedicated**. ![](screenshots/24-create-compute-dedicated.png)
+
+## f. Import and run `00_config`
+
+1. In the home folder, **Create, Folder**: `retail-pipeline`. ![](screenshots/25-new-workspace-folder.png)
+2. **Import** `00_config.py` into the folder. It arrives as a notebook. ![](screenshots/26-notebook-imported.png)
+3. After **Run all**, the cells wait while the cluster starts. ![](screenshots/27-cluster-starting.png)
+4. The cells ran once the cluster started. `display(dbutils.fs.ls(bronze_path))` lists `customer/`, `product/`, `store/` and `transaction/`. ![](screenshots/28-config-run-bronze-listing.png)
+5. The cluster is running with 16 GB, 4 cores and one notebook attached. ![](screenshots/29-cluster-running.png)
 
 ## Check
 
