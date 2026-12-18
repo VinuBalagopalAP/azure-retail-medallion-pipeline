@@ -99,7 +99,7 @@ flowchart LR
 
 - [x] Azure resources created
 - [x] SQL source tables loaded and counted
-- [ ] Bronze ingestion pipeline run (4 files landed)
+- [x] Bronze ingestion pipeline run (4 files landed)
 - [ ] Databricks connected to ADLS
 - [ ] Silver table built and validated
 - [ ] Gold tables built and validated

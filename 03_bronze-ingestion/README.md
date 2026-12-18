@@ -2,14 +2,14 @@
 
 Land the raw data in `retail/bronze` with no transformation.
 
-**Status:** in progress. Linked services and datasets done and published; pipeline next.
+**Status:** done. Pipeline debugged, checked and published on 18 December 2026.
 
 ## Steps
 
 - [x] Linked services: `ls_azuresql`, `ls_adls`, `ls_http_github` (use the **Raw** GitHub URL, not the `blob` page)
 - [x] Datasets: `ds_sql_table`, `ds_parquet_bronze`, `ds_http_customers`, `ds_json_bronze`
-- [ ] Pipeline `pl_bronze_ingestion`: ForEach over a `tables` array parameter with one Copy activity, plus a customers Copy
-- [ ] Debug, check row counts (30 / 5 / 10), publish
+- [x] Pipeline `pl_bronze_ingestion`: ForEach over a `tables` array parameter with one Copy activity, plus a customers Copy
+- [x] Debug, check row counts (30 / 5 / 10, customers 50), publish
 
 ## 1. Linked services
 
@@ -132,9 +132,80 @@ The first version wrote to `bronze/<table_name>/`, giving `products/` and `custo
 10. Publishing. ![](screenshots/58-ds-folders-publishing.png)
 11. "Publishing completed, successfully published". ![](screenshots/59-ds-folders-published.png)
 
+## 3. Pipeline `pl_bronze_ingestion`
+
+A ForEach over the three SQL tables, plus a separate copy for the customers JSON. The two run in parallel.
+
+### a. Create the pipeline and parameter
+
+1. **Author**, **Pipelines**, **New pipeline**. ![](screenshots/60-new-pipeline-menu.png)
+2. Rename `pipeline1` to `pl_bronze_ingestion`. ![](screenshots/61-pipeline-rename.png)
+3. **Parameters** tab: add `tables`, type **Array**, with this default value. ![](screenshots/62-pipeline-tables-parameter.png)
+
+   ```json
+   [{"table":"transactions","folder":"transaction"},
+    {"table":"stores","folder":"store"},
+    {"table":"products","folder":"product"}]
+   ```
+
+### b. ForEach with one Copy activity
+
+1. Search `for` and drag **ForEach** onto the canvas. ![](screenshots/63-foreach-added.png)
+2. **Settings**, **Items**: `@pipeline().parameters.tables`. **Sequential** stays unticked. ![](screenshots/64-foreach-items.png)
+3. Open the ForEach (pencil icon) and drag **Copy data** inside it. ![](screenshots/65-copy-inside-foreach.png)
+4. Rename it `copy_table`. ![](screenshots/66-copy-table-renamed.png)
+5. **Source**: dataset `ds_sql_table`. ![](screenshots/67-copy-table-source-dataset.png)
+6. Watch where the value goes. Here `table_name = @item().table` was typed into the **Query** box, which would be sent to SQL as a query. ![](screenshots/68-copy-table-query-mistake.png)
+7. Fix: set **Use query** back to **Table**, and enter only `@item().table` in the `table_name` **Value** box. ![](screenshots/69-copy-table-source-fixed.png)
+8. **Sink**: dataset `ds_parquet_bronze`. ![](screenshots/70-copy-table-sink.png)
+
+   | Property | Value |
+   |---|---|
+   | `folder_name` | `@item().folder` |
+   | `file_name` | `@concat(item().table, '.parquet')` |
+
+### c. `copy_customers`
+
+1. Back on the main canvas, add a second **Copy data** beside the ForEach, not connected to it. **Source**: `ds_http_customers`, request method **GET**. ![](screenshots/71-copy-customers-source.png)
+2. **General**: name it `copy_customers`. ![](screenshots/72-copy-customers-general.png)
+3. **Sink**: dataset `ds_json_bronze`. ![](screenshots/73-copy-customers-sink-dataset.png)
+4. **File pattern**: **Array of objects**, so the file stays valid JSON. ![](screenshots/74-copy-customers-file-pattern.png)
+5. **Validate**: no errors were found. ![](screenshots/75-pipeline-validated.png)
+
+### d. Debug
+
+1. **Debug**, keep the default `tables` value, **OK**. ![](screenshots/76-debug-parameters.png)
+2. Five activity runs are queued. ![](screenshots/77-debug-queued.png)
+3. All five **Succeeded**. ![](screenshots/78-debug-succeeded.png)
+
+Row counts from each copy's **Details** (glasses icon):
+
+| Copy | Rows read and written | Screenshot |
+|---|---|---|
+| products | 10 | ![](screenshots/79-details-products.png) |
+| transactions | 30 | ![](screenshots/80-details-transactions.png) |
+| stores | 5 | ![](screenshots/81-details-stores.png) |
+| customers | 50 | ![](screenshots/82-details-customers.png) |
+
+The customers file has 50 records. The expected 21 distinct customers in Silver counts only those who appear in transactions.
+
+### e. Check the lake
+
+1. `storageretailvinu`, container `retail`, `bronze`: four folders. ![](screenshots/83-bronze-four-folders.png)
+2. `customer/customers.json`. ![](screenshots/84-bronze-customer-file.png)
+3. Its content is a JSON array starting at customer 101. ![](screenshots/85-customers-json-content.png)
+4. `product/products.parquet`. ![](screenshots/86-bronze-product-file.png)
+5. `store/stores.parquet`. ![](screenshots/87-bronze-store-file.png)
+6. `transaction/transactions.parquet`. ![](screenshots/88-bronze-transaction-file.png)
+
+### f. Publish
+
+1. **Publish all** lists the new pipeline, then **Publish**. ![](screenshots/89-pipeline-publish-pending.png)
+2. "Publishing completed, successfully published". ![](screenshots/90-pipeline-published.png)
+
 ## Check
 
-Expected output, 3 Parquet files and 1 JSON file:
+Output, 3 Parquet files and 1 JSON file (verified 18 December 2026):
 
 ```
 retail/bronze/transaction/transactions.parquet
