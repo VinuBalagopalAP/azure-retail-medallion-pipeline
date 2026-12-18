@@ -25,7 +25,8 @@ To be filled in as each one is created. The target region is Central India. The 
 | Key Vault | `kv-retail-vinu` (secret `adls-key`) | Central India |
 | Databricks cluster | `cluster-retail-vinu` (single node `Standard_D4ds_v5`, runtime 14.3 LTS) | Central India |
 | Databricks secret scope | `retail-scope` (backed by `kv-retail-vinu`) | |
-| ADF pipelines | `pl_bronze_ingestion`, master pipeline | |
+| ADF pipelines | `pl_bronze_ingestion`, `pl_retail_master` | |
+| ADF trigger | `tr_daily_6am` (daily 06:00 India time, currently stopped) | |
 | Databricks notebooks | `00_config`, `01_bronze_to_silver`, `02_silver_to_gold` | |
 
 ## Source data and guide
@@ -58,7 +59,7 @@ flowchart LR
 
     subgraph ADF["Azure Data Factory"]
         ING["pl_bronze_ingestion<br/>ForEach + Copy"]
-        MASTER["Master pipeline<br/>schedule trigger"]
+        MASTER["pl_retail_master<br/>schedule trigger"]
     end
 
     subgraph LAKE["ADLS Gen2 · container retail"]
@@ -105,7 +106,7 @@ flowchart LR
 - [x] Databricks connected to ADLS
 - [x] Silver table built and validated
 - [x] Gold tables built and validated
-- [ ] ADF master pipeline and trigger run end to end
+- [x] ADF master pipeline run end to end; daily trigger created, then stopped
 - [ ] Power BI report built in the web service
 
 **Notes:**
