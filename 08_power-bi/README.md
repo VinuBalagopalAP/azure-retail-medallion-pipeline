@@ -2,13 +2,15 @@
 
 Report on the Gold tables, built in the **Power BI web service**, opened from the Fabric portal at <https://app.fabric.microsoft.com/home?experience=power-bi>. There is no Power BI Desktop in this project.
 
-**Status:** in progress. Workspace created and Gold tables published to Unity Catalog on 18 December 2026.
+**Status:** in progress. Gold tables published to Unity Catalog, Lakehouse and dataflow created, and the Databricks connection being set up (18 December 2026).
 
 ## Steps
 
 - [x] Create the workspace `ws-retail-vinu` on the Fabric trial capacity
 - [x] Publish the Gold tables to `dbw_retail_vinu.retail` with [`03_publish_gold`](03_publish_gold.py)
-- [ ] Bring the tables into Power BI with the Azure Databricks connector (server hostname and HTTP path from the cluster), import mode. Fallback: export them as CSV and upload
+- [x] Create the Lakehouse `lh_retail_vinu` and the Dataflow Gen2 `df_gold_vinu`
+- [ ] Load the four tables into the Lakehouse with the Azure Databricks connector
+- [ ] Create the semantic model on the Lakehouse tables (Direct Lake)
 - [ ] Build the report in the browser editor: cards, sales trend line, store bar, category donut, top products table, slicers
 - [ ] Measures: Total Sales, Total Units, Transactions, Avg Order Value = `DIVIDE([Total Sales],[Transactions])`
 - [ ] Reports saved in a workspace are already published, so share the workspace or report link if needed
@@ -37,6 +39,20 @@ Before running:
 - Code pasted from a terminal can carry extra leading spaces, which Python rejects. Remove them with Shift+Tab.
 
 The catalog tables are copies. After a pipeline run, run `03_publish_gold` again before refreshing the report.
+
+### Lakehouse and dataflow
+
+The dataflow copies the catalog tables into a Lakehouse, and the report's semantic model is built on those.
+
+7. **New item > Lakehouse**, name `lh_retail_vinu`. ![](screenshots/07-new-lakehouse.png)
+8. In the Lakehouse, **Get data > New Dataflow Gen2**. ![](screenshots/08-get-data-dataflow.png)
+9. Name it `df_gold_vinu`. ![](screenshots/09-dataflow-name.png)
+10. In the dataflow, open **Get data**. ![](screenshots/10-choose-data-source.png)
+11. Search for and select **Azure Databricks**. ![](screenshots/11-search-databricks.png)
+12. Copy **Server hostname** and **HTTP path** from the cluster under **Advanced > JDBC/ODBC**. ![](screenshots/12-cluster-jdbc-odbc.png)
+13. Paste both into the connection form. The default authentication kind is **Databricks Client Credentials**; change it to a personal access token, and shorten the connection name to `conn_databricks_vinu`. ![](screenshots/13-connection-settings.png)
+14. In Databricks, **Settings > Developer > Access tokens**, generate `powerbi-vinu` for 7 days with the **BI Tools** scope. ![](screenshots/14-generate-token.png)
+15. The new token is listed next to the one ADF uses. It expires on 25 December 2026. ![](screenshots/15-token-listed.png)
 
 ## Check
 
