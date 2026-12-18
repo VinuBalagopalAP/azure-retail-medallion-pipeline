@@ -122,6 +122,10 @@ A started daily trigger wakes the SQL database and the cluster every morning, wh
 
 To schedule runs again, start it from the same list and publish. The Databricks token expires on 17 January 2027; after that, `ls_databricks` needs a new one.
 
+### i. Check the cluster is terminated
+
+After the run, **Compute** shows `cluster-retail-vinu` terminated, with no active memory or cores. Terminate keeps the cluster's settings for next time; do not delete it, because `ls_databricks` points to it. ![](screenshots/44-cluster-terminated.png)
+
 ## Check
 
 Expected: all activities green. Verified on 18 December 2026: `run_bronze`, `nb_silver` and `nb_gold` all **Succeeded** ([screenshot](screenshots/29-all-succeeded.png)).
