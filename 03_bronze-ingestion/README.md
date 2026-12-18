@@ -65,7 +65,7 @@ After `retaildb-vinu` was recreated ([Step 2](../02_sql-source/README.md#recreat
 
 ## 2. Datasets
 
-In progress: All four datasets are published.
+All four datasets are published. Two of them were then changed to match the build guide folders (see [below](#match-the-build-guide-folders)).
 
 1. **Author** (pencil icon), **Datasets** menu, **New dataset**. ![](screenshots/18-new-dataset-menu.png)
 2. Search `azure sql`, select **Azure SQL Database** (not Managed Instance), then **Continue**. ![](screenshots/19-new-dataset-azure-sql.png)
@@ -116,8 +116,31 @@ In progress: All four datasets are published.
 3. "Deploying changes to the factory". ![](screenshots/46-datasets-publishing.png)
 4. "Publishing completed, successfully published". ![](screenshots/47-datasets-published.png)
 
+### Match the build guide folders
+
+The first version wrote to `bronze/<table_name>/`, giving `products/` and `customers/`. The [build guide](../docs/build-guide.pdf) reads singular folders (`transaction`, `store`, `product`, `customer`), so two datasets were changed before any file was written. Step 4 under `ds_parquet_bronze` and step 3 under `ds_json_bronze` above show the old paths.
+
+1. `ds_parquet_bronze`, **Parameters**: rename `table_name` to `folder_name` and add `file_name` (both String). ![](screenshots/49-ds-parquet-parameters.png)
+2. **Connection** then shows "Parameter table_name was not found", because the path still refers to the old name. ![](screenshots/50-ds-parquet-old-path-error.png)
+3. Directory, **Add dynamic content**: `@concat('bronze/', dataset().folder_name)`. ![](screenshots/51-ds-parquet-directory-expression.png)
+4. File name: `@dataset().file_name`. ![](screenshots/52-ds-parquet-filename-expression.png)
+5. Both expressions in place, and the error is gone. ![](screenshots/53-ds-parquet-path-updated.png)
+6. `ds_json_bronze` before the change: directory `bronze/customers`. ![](screenshots/54-ds-json-path-before.png)
+7. Changed to `bronze/customer`. ![](screenshots/55-ds-json-path-updated.png)
+8. **Validate all**: no errors. ![](screenshots/56-ds-folders-validate-no-errors.png)
+9. **Publish all** lists the two edited datasets. ![](screenshots/57-ds-folders-publish-pending.png)
+10. Publishing. ![](screenshots/58-ds-folders-publishing.png)
+11. "Publishing completed, successfully published". ![](screenshots/59-ds-folders-published.png)
+
 ## Check
 
-Expected output: 3 Parquet files (`transaction`, `store`, `product`) and `customers.json`.
+Expected output, 3 Parquet files and 1 JSON file:
+
+```
+retail/bronze/transaction/transactions.parquet
+retail/bronze/store/stores.parquet
+retail/bronze/product/products.parquet
+retail/bronze/customer/customers.json
+```
 
 See the [build guide](../docs/build-guide.pdf) for the full walkthrough.
