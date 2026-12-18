@@ -11,7 +11,7 @@ Build a pipeline for a retail client with data from several sources, landed in a
 
 ## Resources
 
-To be filled in as each one is created. The target region is Central India. The storage account is in India South Central (see the region column and [Step 1](01_azure-resources/README.md#5-resource-group-check)).
+The target region is Central India. The storage account is in India South Central (see the region column and [Step 1](01_azure-resources/README.md#5-resource-group-check)).
 
 | Resource | Name | Region |
 |---|---|---|
@@ -52,7 +52,7 @@ To be filled in as each one is created. The target region is Central India. The 
 
 ## How it connects
 
-Azure SQL DB + GitHub JSON → ADF → ADLS Gen2 Bronze → Databricks → Silver (Delta) → Gold (Delta) → Power BI
+Azure SQL DB + GitHub JSON → ADF → ADLS Gen2 Bronze → Databricks → Silver (Delta) → Gold (Delta) → Unity Catalog → Dataflow Gen2 → Lakehouse → semantic model → Power BI report
 
 ```mermaid
 flowchart LR
@@ -75,17 +75,23 @@ flowchart LR
     subgraph DBX["Azure Databricks · PySpark"]
         N1["01_bronze_to_silver"]
         N2["02_silver_to_gold"]
+        N3["03_publish_gold<br/>Unity Catalog tables"]
     end
 
     KV["Key Vault<br/>secret scope retail-scope"]
-    PBI["Power BI<br/>sales dashboard"]
+    subgraph FAB["Power BI web service · ws-retail-vinu"]
+        DF["df_gold_vinu<br/>Dataflow Gen2"]
+        LH[("lh_retail_vinu<br/>Lakehouse")]
+        SM["sm_retail_vinu<br/>Direct Lake model"]
+        PBI["rpt_retail_vinu<br/>sales report"]
+    end
 
     SQL --> ING
     API --> ING
     ING --> BR
     BR --> N1 --> SI
     SI --> N2 --> GO
-    GO --> PBI
+    GO --> N3 --> DF --> LH --> SM --> PBI
     MASTER -. runs .-> ING
     MASTER -. runs .-> N1
     MASTER -. runs .-> N2

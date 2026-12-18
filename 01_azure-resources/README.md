@@ -2,7 +2,7 @@
 
 Create everything inside one resource group and deploy resources to one region, **Central India**. The subscription is shared, so every name carries a `-vinu` suffix to avoid clashing with other people's resources.
 
-**Status:** done except the cluster, which is created in Step 4 (all five resources created, 18 December 2026)
+**Status:** done. All five resources were created on 18 December 2026; the cluster followed in Step 4 and Power BI was set up in Step 8.
 
 ## Steps
 
@@ -13,8 +13,8 @@ Create everything inside one resource group and deploy resources to one region, 
 - [x] ADLS Gen2 storage account `storageretailvinu` (hierarchical namespace on), container `retail` with `bronze/`, `silver/`, `gold/`
 - [x] Azure Data Factory `adf-retail-vinu`, Central India (first created in East US by mistake, deleted and recreated)
 - [x] Azure Databricks workspace `dbw-retail-vinu` (Hybrid, Premium, Central India)
-- [ ] A small single-node cluster (created in Step 4 when it is first needed)
-- [ ] Power BI in the browser, opened from the Fabric portal (https://app.fabric.microsoft.com/home?experience=power-bi) and signed in with a workspace to use. No Power BI Desktop is needed.
+- [x] A small single-node cluster (created in [Step 4](../04_databricks-connection/README.md))
+- [x] Power BI in the browser, opened from the Fabric portal (https://app.fabric.microsoft.com/home?experience=power-bi) and signed in with a workspace to use. No Power BI Desktop is needed. (Done in [Step 8](../08_power-bi/README.md).)
 
 ## 1. Resource group
 
@@ -178,8 +178,10 @@ Regions:
 
 The storage account is the one remaining difference. India South Central is also the resource group's own location (metadata only), so it is fine to leave: ADF in Central India reaches the lake over the public endpoint either way. If everything must be in Central India, the storage account would also have to be recreated, because a hierarchical namespace cannot be changed after creation and an account cannot be moved between regions.
 
+Network access is a **server** setting, not a database one. The server was created with public access off and *Allow Azure services* set to No, so the Query editor could not connect. This was fixed on 17 December 2026 and is documented with screenshots in [Step 2](../02_sql-source/README.md#connecting-to-the-database).
+
 Open items:
-- Network access is a **server** setting, not a database one. The server was created with public access off and *Allow Azure services* set to No, so the Query editor could not connect. This was fixed on 17 December 2026 and is documented with screenshots in [Step 2](../02_sql-source/README.md#connecting-to-the-database).
+
 - Cost: the 247 USD estimate already includes the 37% Azure Hybrid Benefit discount. If you don't hold a SQL Server licence with Software Assurance, set it to No (the price goes up). For 45 rows the free serverless offer, or Serverless with auto-pause, is a better fit than provisioned compute.
 
 
