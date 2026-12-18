@@ -1,0 +1,36 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "value": "adf-retail-vinu"
+        },
+        "ls_azuresql_password": {
+            "value": ""
+        },
+        "ls_adls_accountKey": {
+            "value": ""
+        },
+        "ls_databricks_accessToken": {
+            "value": ""
+        },
+        "ls_azuresql_properties_typeProperties_server": {
+            "value": "sql-retail-vinu.database.windows.net"
+        },
+        "ls_azuresql_properties_typeProperties_database": {
+            "value": "retaildb-vinu"
+        },
+        "ls_azuresql_properties_typeProperties_userName": {
+            "value": "vinuadmin"
+        },
+        "ls_adls_properties_typeProperties_url": {
+            "value": "https://storageretailvinu.dfs.core.windows.net/"
+        },
+        "ls_http_github_properties_typeProperties_url": {
+            "value": "https://raw.githubusercontent.com/teena-akumenbyq/DE_Batch_4/main/"
+        },
+        "ls_databricks_properties_typeProperties_existingClusterId": {
+            "value": "1218-074905-61r34b6j"
+        }
+    }
+}

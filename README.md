@@ -47,7 +47,7 @@ The target region is Central India. The storage account is in India South Centra
 4. [Databricks connection](04_databricks-connection/README.md): secret scope and `00_config` notebook
 5. [Silver transformation](05_silver-transformation/README.md): typed, deduplicated, joined Delta table
 6. [Gold layer](06_gold-layer/README.md): sales, store, category and customer aggregates
-7. [Orchestration](07_orchestration/README.md): ADF master pipeline and schedule trigger
+7. [Orchestration](07_orchestration/README.md): ADF master pipeline, schedule trigger and the exported [ARM template](07_orchestration/arm_template/)
 8. [Power BI](08_power-bi/README.md): report on the Gold tables
 
 ## How it connects

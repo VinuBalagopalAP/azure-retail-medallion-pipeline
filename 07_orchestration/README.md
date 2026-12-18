@@ -126,6 +126,12 @@ To schedule runs again, start it from the same list and publish. The Databricks 
 
 After the run, **Compute** shows `cluster-retail-vinu` terminated, with no active memory or cores. Terminate keeps the cluster's settings for next time; do not delete it, because `ls_databricks` points to it. ![](screenshots/44-cluster-terminated.png)
 
+## ARM template
+
+[`arm_template/`](arm_template/) is the Data Factory export (**Manage → ARM template → Export ARM template**): 4 linked services, 4 datasets, `pl_bronze_ingestion`, `pl_retail_master` and `tr_daily_6am` (stopped). [`ARMTemplateForFactory.json`](arm_template/ARMTemplateForFactory.json) holds them, `factory/` defines the data factory itself, and `linkedTemplates/` is the same content split for linked deployment.
+
+Passwords, keys and tokens are not in the export; supply them as parameters when deploying. The Databricks user in the notebook paths, the workspace URL and the identity IDs are replaced with placeholders, so set those first. The server, storage, user and cluster values also need changing for new resources.
+
 ## Check
 
 Expected: all activities green. Verified on 18 December 2026: `run_bronze`, `nb_silver` and `nb_gold` all **Succeeded** ([screenshot](screenshots/29-all-succeeded.png)).
